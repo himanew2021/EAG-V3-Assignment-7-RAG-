@@ -1,5 +1,7 @@
 # EAG V3 — Session 7: Memory & RAG (Embeddings · FAISS · Indexed Knowledge)
 
+📹 **Demo video:** https://youtu.be/_MSXZfHahaM
+
 A Retrieval-Augmented-Generation layer on the Session-6 four-role agent. Documents are
 chunked, embedded, stored in a FAISS index, and searched by **meaning**; the closest chunks
 are handed to the LLM as grounding. The S6 loop, Pydantic contracts, and safety nets are
@@ -1390,7 +1392,7 @@ FINAL:
 
 ## Video
 
-📹 *(link to be added)* — walkthrough of `demo.py`: architecture gate, base queries E–H
+📹 **https://youtu.be/_MSXZfHahaM** — walkthrough of `demo.py`: architecture gate, base queries E–H
 (incl. F persistence across a killed process and G semantic recall), and the 5 custom queries
 with vs without the index.
 

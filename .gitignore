@@ -1,0 +1,34 @@
+# Local working files — not assignment deliverables
+.claude/
+Assignment_7_RAG_SPEC.md
+Claude_Code_Project_Guide.md
+_drop/
+
+# Secrets / env (gateway reads ../.env)
+.env
+.env.*
+!.env.example
+
+# Runtime state (per spec §8) — regenerable; delete to fully reset the agent
+state/
+usage.json
+
+# Corpus — copyrighted vendor datasheets (manifest lives in README); papers/ stays tracked
+sandbox/corpus/
+sandbox/*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Generated trace captures (large; regenerate via demo.py / tools_capture_base_ad.py)
+demo_results.md
+demo_results_1.md
+
+# Gateway runtime DB (recreated on first run)
+llm_gatewayV7/gateway_v7.db
+
+# OS
+.DS_Store

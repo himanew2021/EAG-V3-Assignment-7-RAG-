@@ -95,3 +95,46 @@ class DecisionOutput(BaseModel):
     @property
     def is_answer(self) -> bool:
         return self.answer is not None
+
+
+# ── Session 8: multi-agent growing graph ────────────────────────────────────
+
+class NodeSpec(BaseModel):
+    """One node the orchestrator will eventually run. `inputs` items are
+    either ArtifactRef ids (`art:...`), upstream node ids (`n:...`), or
+    free-form strings the receiving skill knows how to use."""
+
+    skill: str
+    inputs: list[str] = Field(default_factory=list)
+    metadata: dict = Field(default_factory=dict)
+
+
+class AgentResult(BaseModel):
+    """What every skill returns. The boundary between flow.py and a skill
+    is exactly this model — orchestrator and skills never share dicts."""
+
+    success: bool
+    agent_name: str
+    output: dict = Field(default_factory=dict)
+    artifacts: list[str] = Field(default_factory=list)
+    successors: list[NodeSpec] = Field(default_factory=list)
+    cost: float = 0.0
+    elapsed_s: float = 0.0
+    provider: str = ""
+    error: str | None = None
+
+
+class NodeState(BaseModel):
+    """Per-node persistent record. `prompt_sent` is the load-bearing field
+    for replay — replay shows the student the exact bytes that hit the
+    gateway, not a reconstruction."""
+
+    node_id: str
+    skill: str
+    status: Literal["pending", "running", "complete", "failed", "skipped"]
+    inputs: list[str] = Field(default_factory=list)
+    result: AgentResult | None = None
+    prompt_sent: str | None = None
+    started_at: float | None = None
+    completed_at: float | None = None
+    retries: int = 0

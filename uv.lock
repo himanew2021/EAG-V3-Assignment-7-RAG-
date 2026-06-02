@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.13'",
@@ -678,9 +678,11 @@ dependencies = [
     { name = "faiss-cpu" },
     { name = "httpx" },
     { name = "mcp", extra = ["cli"] },
+    { name = "networkx" },
     { name = "numpy" },
     { name = "pydantic" },
     { name = "python-dotenv" },
+    { name = "pyyaml" },
     { name = "tavily-python" },
 ]
 
@@ -697,9 +699,11 @@ requires-dist = [
     { name = "faiss-cpu", specifier = ">=1.8.0" },
     { name = "httpx" },
     { name = "mcp", extras = ["cli"] },
+    { name = "networkx", specifier = ">=3.2" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pydantic", specifier = ">=2.13.4" },
     { name = "python-dotenv" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "tavily-python" },
 ]
 

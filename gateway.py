@@ -1,25 +1,36 @@
-"""Bridge to llm_gatewayV7.
+"""Bridge to llm_gatewayV8.
 
-V7 is V3 plus a single new endpoint, `POST /v1/embed`. The session-version
-mapping (V7 for Session 7) lets us evolve the gateway forward without
-touching prior versions. V3 remains available for Session 6 agents.
+V8 is V7 plus three things: (1) every `/v1/chat` accepts an optional
+`agent: str` tag the gateway logs and uses for cost-by-agent rollups
+and provider pinning; (2) a `/v1/chat/batch` endpoint that runs N
+chat requests concurrently with bounded parallelism — what the
+DAG-style orchestrator hits when firing a ready batch; (3) one retry
+on 5xx / timeout with `retries` surfaced in the response.
 
-Auto-starts the gateway on port 8107 if it is not already up, then
-re-exports the V7 `LLM` client and a module-level `embed()` helper. Every
-layer in this agent imports from here so the boot logic lives in one place.
+The session-version mapping (V8 for Session 8) lets us keep V7 around
+for the Session 7 single-loop agent without touching it.
+
+Auto-starts the gateway on port 8108 if it is not already up, then
+re-exports the V8 `LLM` client and a module-level `embed()` helper.
 """
 
 from __future__ import annotations
 
 import subprocess
-import sys
 import time
 from pathlib import Path
 
 import httpx
 
-GATEWAY_V7_DIR = Path(__file__).resolve().parent / "llm_gatewayV7"
-GATEWAY_URL = "http://localhost:8107"
+# Root-overlay layout (Assignment 8): the agent modules live at the repo root
+# and the V8 gateway is the sibling dir `llm_gatewayV8/`. We resolve the gateway
+# dir relative to this file so it works in place. Override with EAGV3_GATEWAY_DIR.
+import os as _os
+GATEWAY_V8_DIR = Path(
+    _os.environ.get("EAGV3_GATEWAY_DIR")
+    or (Path(__file__).resolve().parent / "llm_gatewayV8")
+).resolve()
+GATEWAY_URL = "http://localhost:8108"
 
 
 def _is_up() -> bool:
@@ -31,18 +42,18 @@ def _is_up() -> bool:
 
 
 def ensure_gateway() -> None:
-    """Start V7 if it is not already running. Idempotent."""
+    """Start V8 if it is not already running. Idempotent."""
     if _is_up():
         return
-    if not GATEWAY_V7_DIR.exists():
+    if not GATEWAY_V8_DIR.exists():
         raise RuntimeError(
-            f"Gateway V7 directory not found at {GATEWAY_V7_DIR}. "
-            "Build llm_gatewayV7 (Session 7 prerequisite) before running S7 code."
+            f"Gateway V8 directory not found at {GATEWAY_V8_DIR}. "
+            "Build llm_gatewayV8 (Session 8 prerequisite) before running S8 code."
         )
-    print(f"[gateway] launching llm_gatewayV7 from {GATEWAY_V7_DIR}")
+    print(f"[gateway] launching llm_gatewayV8 from {GATEWAY_V8_DIR}")
     subprocess.Popen(
         ["uv", "run", "main.py"],
-        cwd=str(GATEWAY_V7_DIR),
+        cwd=str(GATEWAY_V8_DIR),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -51,25 +62,25 @@ def ensure_gateway() -> None:
         if _is_up():
             print(f"[gateway] up on {GATEWAY_URL}")
             return
-    raise RuntimeError(f"Gateway V7 failed to start within 45s. Check {GATEWAY_V7_DIR}")
+    raise RuntimeError(f"Gateway V8 failed to start within 45s. Check {GATEWAY_V8_DIR}")
 
 
-# Load V7's client.py without polluting sys.path. The gateway dir has its
+# Load V8's client.py without polluting sys.path. The gateway dir has its
 # own `schemas.py`, which would shadow ours if we put it on the path.
 import importlib.util as _importlib_util
 
-_client_path = GATEWAY_V7_DIR / "client.py"
+_client_path = GATEWAY_V8_DIR / "client.py"
 if _client_path.exists():
-    _spec = _importlib_util.spec_from_file_location("llm_gatewayV7_client", _client_path)
+    _spec = _importlib_util.spec_from_file_location("llm_gatewayV8_client", _client_path)
     _mod = _importlib_util.module_from_spec(_spec)
     _spec.loader.exec_module(_mod)
     LLM = _mod.LLM
 else:
-    LLM = None  # populated once V7 is built; importers should ensure_gateway() first
+    LLM = None  # populated once V8 is built; importers should ensure_gateway() first
 
 
 def embed(text: str, task_type: str = "retrieval_document") -> dict:
-    """Compute an embedding for `text` via the gateway's V7 embed endpoint.
+    """Compute an embedding for `text` via the gateway's embed endpoint.
 
     Returns the full response dict: `{embedding, dim, model, provider,
     latency_ms, ...}`. The chosen embedding model is fixed at the gateway
@@ -79,9 +90,9 @@ def embed(text: str, task_type: str = "retrieval_document") -> dict:
     ensure_gateway()
     if LLM is None:
         raise RuntimeError(
-            "Gateway V7 client unavailable. Confirm llm_gatewayV7/client.py exists."
+            "Gateway V8 client unavailable. Confirm llm_gatewayV8/client.py exists."
         )
     return LLM().embed(text, task_type=task_type)
 
 
-__all__ = ["ensure_gateway", "LLM", "GATEWAY_URL", "GATEWAY_V7_DIR", "embed"]
+__all__ = ["ensure_gateway", "LLM", "GATEWAY_URL", "GATEWAY_V8_DIR", "embed"]

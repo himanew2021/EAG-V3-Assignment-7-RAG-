@@ -30,6 +30,14 @@ demo_results_1.md
 
 # Gateway runtime DB (recreated on first run)
 llm_gatewayV7/gateway_v7.db
+llm_gatewayV8/gateway_v8.db
+llm_gatewayV8/.env
+
+# Session 8 DAG run state (per-session graphs + node JSON; regenerable)
+state/sessions/
+
+# Session 8 starter zips + extracted staging (course-provided; not a deliverable)
+_s8_starter/
 
 # OS
 .DS_Store
